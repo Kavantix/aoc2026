@@ -5,6 +5,7 @@
 
 #endif // COMMON_IMPLEMENTATION
 
+#define NOB_DA_INIT_CAP 1024
 #define NOB_STRIP_PREFIX
 
 #include "nob.h"

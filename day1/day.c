@@ -46,26 +46,20 @@ Input parseInput(String_View fileContent) {
   return result;
 }
 
-int index_of_id(Counts counts, InventoryId id) {
-  for (int i = 0; i < counts.count; i++) {
-    if (counts.items[i].id == id) {
-      return i;
-    }
-  }
-  return -1;
-}
+#define MAX_ID 1000
 
 Counts count_ids(Input input) {
-  Counts counts = {0};
+  uint16_t perId[MAX_ID] = {0};
   for (int i = 0; i < input.count; i++) {
-    InventoryId id = input.items[i];
-    int index = index_of_id(counts, id);
-    if (index == -1) {
-      InventoryIdCount newCount = {.id = id, .count = 1};
-      index = counts.count;
+    assert(input.items[i] < MAX_ID);
+    perId[input.items[i]] += 1;
+  }
+
+  Counts counts = {0};
+  for (int id = 0; id < MAX_ID; id++) {
+    if (perId[id] > 0) {
+      InventoryIdCount newCount = {.id = id, .count = perId[id]};
       da_append(&counts, newCount);
-    } else {
-      counts.items[index].count += 1;
     }
   }
   return counts;
@@ -96,6 +90,7 @@ Counts part1(Input input) {
 
   } while (counts.count > 0 && result.count < 3);
 
+  da_free(counts);
   return result;
 }
 
@@ -124,6 +119,7 @@ Counts part2(Input input) {
 
   } while (counts.count > 0 && result.count < 3);
 
+  da_free(counts);
   return result;
 }
 
@@ -159,6 +155,11 @@ int main(int argc, char **argv) {
   printf("input has %d ids\n", input.count);
 
   Stopwatch stopwatch = {0};
+
+  Stopwatch_start(&stopwatch);
+  Counts counts = count_ids(input);
+  Stopwatch_stop(&stopwatch);
+  printf("Counted ids in %.3f ms\n", Stopwatch_floatMillisElapsed(&stopwatch));
 
   Stopwatch_start(&stopwatch);
   Counts part1Counts = part1(input);
