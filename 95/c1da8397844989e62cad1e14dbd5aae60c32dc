@@ -1,0 +1,36 @@
+common/sv.h
+  h_bc51f3c98f04a6 1-322
+common/common.h
+  h_bc51f3c98f04a6 1-10
+day1/models.h
+  h_bc51f3c98f04a6 1-33
+common/nob.h
+  h_bc51f3c98f04a6 1-2027
+day1/input.txt
+  h_bc51f3c98f04a6 1-2012
+day1/example.txt
+  h_bc51f3c98f04a6 1-21
+day1/day1.c
+  h_bc51f3c98f04a6 1-192
+day1/Makefile
+  h_bc51f3c98f04a6 1-2
+common/lists.h
+  h_bc51f3c98f04a6 1-58
+day1/stopwatch.c
+  h_bc51f3c98f04a6 1-32
+day1/stopwatch.h
+  h_bc51f3c98f04a6 1-23
+.gitignore
+  h_bc51f3c98f04a6 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.10",
+  "base_commit_sha": "95c1da8397844989e62cad1e14dbd5aae60c32dc",
+  "prompts": {},
+  "humans": {
+    "h_bc51f3c98f04a6": {
+      "author": "Pieter van Loon <git@pietervanloon.com>"
+    }
+  }
+}
