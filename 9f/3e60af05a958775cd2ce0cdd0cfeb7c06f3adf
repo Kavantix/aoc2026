@@ -1,0 +1,14 @@
+common/stb_ds.h
+  h_bc51f3c98f04a6 1-1942
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.10",
+  "base_commit_sha": "9f3e60af05a958775cd2ce0cdd0cfeb7c06f3adf",
+  "prompts": {},
+  "humans": {
+    "h_bc51f3c98f04a6": {
+      "author": "Pieter van Loon <git@pietervanloon.com>"
+    }
+  }
+}
