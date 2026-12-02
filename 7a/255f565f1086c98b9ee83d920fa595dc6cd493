@@ -1,0 +1,16 @@
+common/stb_ds.h
+  h_bc51f3c98f04a6 1-1942
+day1/Makefile
+  h_bc51f3c98f04a6 1-2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.10",
+  "base_commit_sha": "7a255f565f1086c98b9ee83d920fa595dc6cd493",
+  "prompts": {},
+  "humans": {
+    "h_bc51f3c98f04a6": {
+      "author": "Pieter van Loon <git@pietervanloon.com>"
+    }
+  }
+}
