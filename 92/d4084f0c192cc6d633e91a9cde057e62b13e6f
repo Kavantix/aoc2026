@@ -1,0 +1,14 @@
+.gitignore
+  h_bc51f3c98f04a6 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.10",
+  "base_commit_sha": "92d4084f0c192cc6d633e91a9cde057e62b13e6f",
+  "prompts": {},
+  "humans": {
+    "h_bc51f3c98f04a6": {
+      "author": "Pieter van Loon <git@pietervanloon.com>"
+    }
+  }
+}
