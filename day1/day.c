@@ -11,7 +11,6 @@
 #include <time.h>
 
 #include "models.h"
-#include "stopwatch.h"
 
 #define COMMON_IMPLEMENTATION
 #include "../common/common.h"

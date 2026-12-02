@@ -6,6 +6,8 @@
 
 #define NOB_IMPLEMENTATION
 #include "nob.h"
+#define STOPWATCH_IMPLEMENTATION
+#include "stopwatch.h"
 
 char sv_chop_left(String_View *sv) {
   if (sv->count == 0) {
@@ -19,6 +21,7 @@ char sv_chop_left(String_View *sv) {
 
 #else
 #include "nob.h"
+#include "stopwatch.h"
 
 char sv_chop_left(String_View *sv);
 

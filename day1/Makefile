@@ -1,2 +1,2 @@
-day: day.c stopwatch.h stopwatch.c ../common/common.h models.h
-	cc -o day -Wall -Wextra -Wpedantic day.c stopwatch.c -O3
+day: day.c ../common/stopwatch.h ../common/common.h models.h
+	cc -o day -Wall -Wextra -Wpedantic day.c -O3

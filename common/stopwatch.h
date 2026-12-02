@@ -1,6 +1,30 @@
-#include "stopwatch.h"
+#ifndef STOPWATCH_H
+#define STOPWATCH_H
+
+#include <stdbool.h>
 #include <stdint.h>
 #include <time.h>
+
+typedef struct {
+  struct timespec start;
+  struct timespec end;
+} Stopwatch;
+
+void Stopwatch_start(Stopwatch *stopwatch);
+
+bool Stopwatch_isRunning(Stopwatch *stopwatch);
+
+void Stopwatch_stop(Stopwatch *stopwatch);
+
+uint64_t Stopwatch_nanosElapsed(Stopwatch *stopwatch);
+
+double Stopwatch_floatMillisElapsed(Stopwatch *stopwatch);
+
+#endif // STOPWATCH_H
+
+#ifdef STOPWATCH_IMPLEMENTATION
+#ifndef STOPWATCH_IMPLEMENTATION_C
+#define STOPWATCH_IMPLEMENTATION_C
 
 void Stopwatch_start(Stopwatch *stopwatch) {
   clock_gettime(CLOCK_MONOTONIC_RAW, &stopwatch->start);
@@ -30,3 +54,6 @@ double Stopwatch_floatMillisElapsed(Stopwatch *stopwatch) {
   double nanos = (double)(duration % 1000000);
   return (double)millis + nanos / 1000000;
 }
+
+#endif // STOPWATCH_IMPLEMENTATION_C
+#endif // STOPWATCH_IMPLEMENTATION
