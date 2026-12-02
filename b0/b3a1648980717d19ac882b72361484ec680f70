@@ -1,0 +1,28 @@
+day2/stopwatch.c
+  h_bc51f3c98f04a6 1-32
+day2/input.txt
+  h_bc51f3c98f04a6 1
+common/common.h
+  h_bc51f3c98f04a6 1-3,8,10-18,20,22-25
+day2/example.txt
+  h_bc51f3c98f04a6 1
+day2/day.c
+  h_bc51f3c98f04a6 1-138
+day2/models.h
+  h_bc51f3c98f04a6 1-14
+day2/Makefile
+  h_bc51f3c98f04a6 1-2
+day2/stopwatch.h
+  h_bc51f3c98f04a6 1-23
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.10",
+  "base_commit_sha": "b0b3a1648980717d19ac882b72361484ec680f70",
+  "prompts": {},
+  "humans": {
+    "h_bc51f3c98f04a6": {
+      "author": "Pieter van Loon <git@pietervanloon.com>"
+    }
+  }
+}
