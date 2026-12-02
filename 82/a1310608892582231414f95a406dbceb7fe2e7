@@ -1,0 +1,16 @@
+common/stopwatch.h
+  h_bc51f3c98f04a6 23-24,60-66
+day2/day.c
+  h_bc51f3c98f04a6 26,29-49,51-52,126,140-141,149-150
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.10",
+  "base_commit_sha": "82a1310608892582231414f95a406dbceb7fe2e7",
+  "prompts": {},
+  "humans": {
+    "h_bc51f3c98f04a6": {
+      "author": "Pieter van Loon <git@pietervanloon.com>"
+    }
+  }
+}
