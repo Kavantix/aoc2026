@@ -1,0 +1,25 @@
+common/common.h
+  s_e6a5bff8fc08d7::t_fb594a80675d62 9-10,24
+common/stopwatch.h
+  s_e6a5bff8fc08d7::t_a6e9241dbf299a 1-4,8-28,57-59
+day1/Makefile
+  s_e6a5bff8fc08d7::t_84ccea49847977 1-2
+day2/Makefile
+  s_e6a5bff8fc08d7::t_f32f3077d4d307 1-2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.10",
+  "base_commit_sha": "d54b141aff9c5c0fc098aa72b1f3bf973a9a1783",
+  "prompts": {},
+  "sessions": {
+    "s_e6a5bff8fc08d7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "16f6c15f-7465-4ada-98f1-71f85a6487f3",
+        "model": "unknown"
+      },
+      "human_author": "Pieter van Loon <git@pietervanloon.com>"
+    }
+  }
+}
