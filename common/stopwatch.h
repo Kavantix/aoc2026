@@ -20,6 +20,8 @@ uint64_t Stopwatch_nanosElapsed(Stopwatch *stopwatch);
 
 double Stopwatch_floatMillisElapsed(Stopwatch *stopwatch);
 
+double Stopwatch_floatMicrosElapsed(Stopwatch *stopwatch);
+
 #endif // STOPWATCH_H
 
 #ifdef STOPWATCH_IMPLEMENTATION
@@ -53,6 +55,13 @@ double Stopwatch_floatMillisElapsed(Stopwatch *stopwatch) {
   uint64_t millis = duration / 1000000;
   double nanos = (double)(duration % 1000000);
   return (double)millis + nanos / 1000000;
+}
+
+double Stopwatch_floatMicrosElapsed(Stopwatch *stopwatch) {
+  uint64_t duration = Stopwatch_nanosElapsed(stopwatch);
+  uint64_t micros = duration / 1000;
+  double nanos = (double)(duration % 1000);
+  return (double)micros + nanos / 1000;
 }
 
 #endif // STOPWATCH_IMPLEMENTATION_C

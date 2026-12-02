@@ -23,13 +23,33 @@ typedef Indices Input;
 
 Input parseInput(String_View fileContent) {
   Input result = {0};
+  fileContent = sv_trim(fileContent);
   while (fileContent.count > 0) {
     char c = sv_chop_left(&fileContent);
-    for (int i = 0; i < waypoints.count; i++) {
-      if (waypoints.data[i] == c) {
-        da_append(&result, i);
-      }
+
+    int i = -1;
+    switch (c) {
+    case 'r':
+      i = 0;
+      break;
+    case 'o':
+      i = 1;
+      break;
+    case 'y':
+      i = 2;
+      break;
+    case 'g':
+      i = 3;
+      break;
+    case 'b':
+      i = 4;
+      break;
+    case 'v':
+      i = 5;
+      break;
     }
+    assert(i >= -1 && i < 6 && "Invalid waypoint character");
+    da_append(&result, i);
   }
 
   return result;
@@ -103,7 +123,7 @@ Input map_and_parse_input(int argc, char **argv) {
   Stopwatch_start(&stopwatch);
   Input input = parseInput(sv_from_parts(fileStart, fileSize));
   Stopwatch_stop(&stopwatch);
-  printf("Parsed in %.3f ms\n", Stopwatch_floatMillisElapsed(&stopwatch));
+  printf("Parsed in %.3f µs\n", Stopwatch_floatMicrosElapsed(&stopwatch));
   return input;
 }
 
@@ -117,8 +137,8 @@ int main(int argc, char **argv) {
   Stopwatch_start(&stopwatch);
   uint32_t part1Distance = part1(input);
   Stopwatch_stop(&stopwatch);
-  printf("Part 1 computed in %.6f ms:\n",
-         Stopwatch_floatMillisElapsed(&stopwatch));
+  printf("Part 1 computed in %.3f µs:\n",
+         Stopwatch_floatMicrosElapsed(&stopwatch));
   printf("---------------------------------\n");
   printf("Part 1 answer: %d\n", part1Distance);
   printf("---------------------------------\n");
@@ -126,8 +146,8 @@ int main(int argc, char **argv) {
   Stopwatch_start(&stopwatch);
   uint32_t part2Distance = part2(input);
   Stopwatch_stop(&stopwatch);
-  printf("Part 2 computed in %.6f ms:\n",
-         Stopwatch_floatMillisElapsed(&stopwatch));
+  printf("Part 2 computed in %.3f µs:\n",
+         Stopwatch_floatMicrosElapsed(&stopwatch));
   printf("---------------------------------\n");
   printf("Part 2 answer: %d\n", part2Distance);
   printf("---------------------------------\n");
