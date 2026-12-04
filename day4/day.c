@@ -105,9 +105,24 @@ int32_t part2(Input input) {
   String_View line = sv_from_parts(line_data, l);
   char *instruction_data = temp_alloc(line.count);
   String_View empty = {0};
-  for (int i = 1; i < input.count; i++) {
-    int32_t length = try_letters(empty, line, instruction_data, i);
-    if (length > 0) {
+  for (int length = 1; length < line.count; length++) {
+    for (int j = 0; j < length; j++) {
+      instruction_data[j] = '?';
+    }
+
+    String_View instructions = sv_from_parts(instruction_data, length);
+    for (int i = 0; i < line.count; i++) {
+      // printf("tried: " SV_Fmt "\n", SV_Arg(instructions));
+      if (line.data[i] != '?' && instruction_data[i % length] != line.data[i]) {
+        if (instruction_data[i % length] == '?') {
+          instruction_data[i % length] = line.data[i];
+        } else {
+          break;
+        }
+      }
+    }
+    if (instructions_work(instructions, line)) {
+      printf("works: " SV_Fmt "\n", SV_Arg(instructions));
       return length;
     }
   }
