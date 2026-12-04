@@ -100,7 +100,73 @@ int compare_uint16_desc_0_first(const void *a, const void *b) {
   return 0;
 }
 
-uint32_t part2(Input input) { return -1; }
+uint32_t part1vec(Input input) {
+  Instructions right_instructions = {0};
+  for (int i = 0; i < input.count; i++) {
+    if (input.items[i]) {
+      da_append(&right_instructions, ((Instruction){.index = i}));
+    }
+  }
+  uint16_t squares = 0;
+  for (int ii = 0; ii < right_instructions.count; ii++) {
+    Instruction instruction = right_instructions.items[ii];
+    Vector tl = vector_from_index(instruction.index, input.width);
+    for (int x2 = tl.x + 1; x2 < input.width; x2++) {
+      Vector tr = {.x = x2, .y = tl.y};
+      Vector right = vector_sub(tr, tl);
+      if (input.items[vector_to_index(tr, input.width)]) {
+        Vector down = vector_rotate_90(right);
+        Vector br = vector_add(tr, down);
+        if (br.x >= 0 && br.y < input.height) {
+          Vector left = vector_rotate_90(down);
+          Vector bl = vector_add(br, left);
+          if (bl.x >= 0 && bl.y < input.height &&
+              input.items[vector_to_index(bl, input.width)] &&
+              input.items[vector_to_index(br, input.width)]) {
+            squares += 1;
+          }
+        }
+      }
+    }
+  }
+
+  return squares;
+}
+
+uint32_t part2(Input input) {
+  Instructions right_instructions = {0};
+  for (int i = 0; i < input.count; i++) {
+    if (input.items[i]) {
+      da_append(&right_instructions, ((Instruction){.index = i}));
+    }
+  }
+  uint16_t squares = 0;
+  for (int ii = 0; ii < right_instructions.count; ii++) {
+    Instruction instruction = right_instructions.items[ii];
+    Vector tl = vector_from_index(instruction.index, input.width);
+    for (int x2 = tl.x + 1; x2 < input.width; x2++) {
+      for (int y2 = tl.y; y2 < input.height - 1; y2++) {
+        Vector tr = {.x = x2, .y = y2};
+        Vector right = vector_sub(tr, tl);
+        if (input.items[vector_to_index(tr, input.width)]) {
+          Vector down = vector_rotate_90(right);
+          Vector br = vector_add(tr, down);
+          if (br.x >= 0 && br.y < input.height) {
+            Vector left = vector_rotate_90(down);
+            Vector bl = vector_add(br, left);
+            if (bl.x >= 0 && bl.y < input.height &&
+                input.items[vector_to_index(bl, input.width)] &&
+                input.items[vector_to_index(br, input.width)]) {
+              squares += 1;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  return squares;
+}
 
 Input map_and_parse_input(int argc, char **argv) {
   char *fileName = "example.txt";
@@ -142,6 +208,15 @@ int main(int argc, char **argv) {
          Stopwatch_floatMicrosElapsed(&stopwatch));
   printf("---------------------------------\n");
   printf("Part 1 answer: %d\n", part1Distance);
+  printf("---------------------------------\n");
+
+  Stopwatch_start(&stopwatch);
+  part1Distance = part1vec(input);
+  Stopwatch_stop(&stopwatch);
+  printf("Part 1 (vec) computed in %.3f µs:\n",
+         Stopwatch_floatMicrosElapsed(&stopwatch));
+  printf("---------------------------------\n");
+  printf("Part 1 (vec) answer: %d\n", part1Distance);
   printf("---------------------------------\n");
 
   Stopwatch_start(&stopwatch);
