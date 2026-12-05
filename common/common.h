@@ -6,6 +6,8 @@
 
 #define NOB_IMPLEMENTATION
 #include "nob.h"
+#define STB_DS_IMPLEMENTATION
+#include "stb_ds.h"
 #define STOPWATCH_IMPLEMENTATION
 #include "stopwatch.h"
 
@@ -21,6 +23,7 @@ char sv_chop_left(String_View *sv) {
 
 #else
 #include "nob.h"
+#include "stb_ds.h"
 #include "stopwatch.h"
 
 char sv_chop_left(String_View *sv);
