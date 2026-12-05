@@ -77,49 +77,79 @@ Input parseInput(String_View fileContent) {
   return result;
 }
 
-int button_apply(Button button, int value) {
-  size_t checkpoint = temp_save();
-  switch (button.type) {
-  case ADD:
-    if (value == 0) {
-      value = button.digit1;
-    } else {
-      value *= 10;
-      value += button.digit1;
-    }
-    break;
-  case BACKSPACE:
-    value /= 10;
-    break;
-  case OCTAL:
-    value = atoi(temp_sprintf("%o", value));
-    break;
-  case REPLACE:
-    char *chars_data = temp_sprintf("%d", value);
-    String_View chars = nob_sv_from_cstr(chars_data);
-    for (int c = 0; c < chars.count; c++) {
-      if (chars_data[c] == button.target) {
-        chars_data[c] = button.replacement;
-      }
-    }
-    value = atoi(chars_data);
-    break;
-  case DIVIDE:
-    value /= button.digit1;
-    break;
-  case MULTIPLY:
-    value *= button.digit1;
-    break;
-  }
-  nob_temp_rewind(checkpoint);
-  return value;
-}
+#define button_apply(button, value)                                            \
+  do {                                                                         \
+    char number[5] = {0};                                                      \
+    switch (button.type) {                                                     \
+    case ADD:                                                                  \
+      value *= 10;                                                             \
+      value += button.digit1;                                                  \
+      break;                                                                   \
+    case BACKSPACE:                                                            \
+      value /= 10;                                                             \
+      break;                                                                   \
+    case OCTAL: {                                                              \
+      int n = 0;                                                               \
+      number[0] = '0';                                                         \
+      number[1] = 0;                                                           \
+      number[2] = 0;                                                           \
+      number[3] = 0;                                                           \
+      number[4] = 0;                                                           \
+      int v = value;                                                           \
+      while (v > 0) {                                                          \
+        number[n++] = (v % 8) + '0';                                           \
+        v /= 8;                                                                \
+      }                                                                        \
+      for (int c = 0; c < n / 2; c++) {                                        \
+        char v = number[n - c - 1];                                            \
+        number[n - c - 1] = number[c];                                         \
+        number[c] = v;                                                         \
+      }                                                                        \
+      for (int c = 0; c < n; c++) {                                            \
+        if (number[c] == button.target) {                                      \
+          number[c] = button.replacement;                                      \
+        }                                                                      \
+      }                                                                        \
+      value = atoi(number);                                                    \
+    } break;                                                                   \
+    case REPLACE: {                                                            \
+      int n = 0;                                                               \
+      number[0] = '0';                                                         \
+      number[1] = 0;                                                           \
+      number[2] = 0;                                                           \
+      number[3] = 0;                                                           \
+      number[4] = 0;                                                           \
+      int v = value;                                                           \
+      while (v > 0) {                                                          \
+        number[n++] = (v % 10) + '0';                                          \
+        v /= 10;                                                               \
+      }                                                                        \
+      for (int c = 0; c < n / 2; c++) {                                        \
+        char v = number[n - c - 1];                                            \
+        number[n - c - 1] = number[c];                                         \
+        number[c] = v;                                                         \
+      }                                                                        \
+      for (int c = 0; c < n; c++) {                                            \
+        if (number[c] == button.target) {                                      \
+          number[c] = button.replacement;                                      \
+        }                                                                      \
+      }                                                                        \
+      value = atoi(number);                                                    \
+    } break;                                                                   \
+    case DIVIDE:                                                               \
+      value /= button.digit1;                                                  \
+      break;                                                                   \
+    case MULTIPLY:                                                             \
+      value *= button.digit1;                                                  \
+      break;                                                                   \
+    }                                                                          \
+  } while (0);
 
 int execute(Button instructions[3]) {
   int value = 0;
   for (int i = 0; i < 3; i++) {
     Button button = instructions[i];
-    value = button_apply(button, value);
+    button_apply(button, value);
   }
   return value;
 }
@@ -165,31 +195,36 @@ int32_t part1(Input input) {
   return sum;
 }
 
+#define log_time(stopwatch, i)                                                 \
+  do {                                                                         \
+    Stopwatch_stop(&stopwatch);                                                \
+    printf("Step %d computed in %.3f µs:\n", ++i,                              \
+           Stopwatch_floatMicrosElapsed(&stopwatch));                          \
+    Stopwatch_start(&stopwatch);                                               \
+  } while (0);
+
 int32_t part2(Input input) {
+  bool reachable[10000] = {0};
   Numbers to_check = {0};
-  NumberMap *reachable = NULL;
   da_append(&to_check, 0);
-  hmput(reachable, 0, true);
+  reachable[0] = true;
+  int32_t sum = 0;
+  char number[5] = {0};
+
   for (int i = 0; i < to_check.count; i++) {
     int start_value = to_check.items[i];
     for (int i = 0; i < input.count; i++) {
       Button button = input.items[i];
-      int value = button_apply(button, start_value);
-      if (value <= 9999 && hmgeti(reachable, value) == -1) {
-        // printf("Reached: %d\n", value);
-        hmput(reachable, value, true);
+      int value = start_value;
+      button_apply(button, value);
+      if (value <= 9999 && !reachable[value]) {
+        reachable[value] = true;
         da_append(&to_check, value);
+        sum += value;
       }
     }
   }
-  int32_t sum = 0;
-  for (ptrdiff_t i = 0; i < hmlen(reachable); ++i) {
-    // printf("%d: [%s][%s][%s]\n", results[i].key,
-    //        sprint_button(results[i].value.buttons[0]),
-    //        sprint_button(results[i].value.buttons[1]),
-    //        sprint_button(results[i].value.buttons[2]));
-    sum += reachable[i].key;
-  }
+
   return sum;
 }
 
