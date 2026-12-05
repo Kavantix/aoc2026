@@ -36,4 +36,15 @@ typedef struct {
   Instructions value;
 } ValueButtonMap;
 
+typedef struct {
+  int *items;
+  int count;
+  int capacity;
+} Numbers;
+
+typedef struct {
+  int key;
+  bool value;
+} NumberMap;
+
 #endif // MODELS_H

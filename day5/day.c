@@ -77,42 +77,49 @@ Input parseInput(String_View fileContent) {
   return result;
 }
 
+int button_apply(Button button, int value) {
+  size_t checkpoint = temp_save();
+  switch (button.type) {
+  case ADD:
+    if (value == 0) {
+      value = button.digit1;
+    } else {
+      value *= 10;
+      value += button.digit1;
+    }
+    break;
+  case BACKSPACE:
+    value /= 10;
+    break;
+  case OCTAL:
+    value = atoi(temp_sprintf("%o", value));
+    break;
+  case REPLACE:
+    char *chars_data = temp_sprintf("%d", value);
+    String_View chars = nob_sv_from_cstr(chars_data);
+    for (int c = 0; c < chars.count; c++) {
+      if (chars_data[c] == button.target) {
+        chars_data[c] = button.replacement;
+      }
+    }
+    value = atoi(chars_data);
+    break;
+  case DIVIDE:
+    value /= button.digit1;
+    break;
+  case MULTIPLY:
+    value *= button.digit1;
+    break;
+  }
+  nob_temp_rewind(checkpoint);
+  return value;
+}
+
 int execute(Button instructions[3]) {
   int value = 0;
   for (int i = 0; i < 3; i++) {
     Button button = instructions[i];
-    switch (button.type) {
-    case ADD:
-      if (value == 0) {
-        value = button.digit1;
-      } else {
-        value *= 10;
-        value += button.digit1;
-      }
-      break;
-    case BACKSPACE:
-      value /= 10;
-      break;
-    case OCTAL:
-      value = atoi(temp_sprintf("%o", value));
-      break;
-    case REPLACE:
-      char *chars_data = temp_sprintf("%d", value);
-      String_View chars = nob_sv_from_cstr(chars_data);
-      for (int c = 0; c < chars.count; c++) {
-        if (chars_data[c] == button.target) {
-          chars_data[c] = button.replacement;
-        }
-      }
-      value = atoi(chars_data);
-      break;
-    case DIVIDE:
-      value /= button.digit1;
-      break;
-    case MULTIPLY:
-      value *= button.digit1;
-      break;
-    }
+    value = button_apply(button, value);
   }
   return value;
 }
@@ -158,7 +165,33 @@ int32_t part1(Input input) {
   return sum;
 }
 
-int32_t part2(Input input) { return -1; }
+int32_t part2(Input input) {
+  Numbers to_check = {0};
+  NumberMap *reachable = NULL;
+  da_append(&to_check, 0);
+  hmput(reachable, 0, true);
+  for (int i = 0; i < to_check.count; i++) {
+    int start_value = to_check.items[i];
+    for (int i = 0; i < input.count; i++) {
+      Button button = input.items[i];
+      int value = button_apply(button, start_value);
+      if (value <= 9999 && hmgeti(reachable, value) == -1) {
+        // printf("Reached: %d\n", value);
+        hmput(reachable, value, true);
+        da_append(&to_check, value);
+      }
+    }
+  }
+  int32_t sum = 0;
+  for (ptrdiff_t i = 0; i < hmlen(reachable); ++i) {
+    // printf("%d: [%s][%s][%s]\n", results[i].key,
+    //        sprint_button(results[i].value.buttons[0]),
+    //        sprint_button(results[i].value.buttons[1]),
+    //        sprint_button(results[i].value.buttons[2]));
+    sum += reachable[i].key;
+  }
+  return sum;
+}
 
 Input map_and_parse_input(int argc, char **argv) {
   char *fileName = "example.txt";
