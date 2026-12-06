@@ -97,20 +97,16 @@ Input parseInput(String_View fileContent) {
       number[4] = 0;                                                           \
       int v = value;                                                           \
       while (v > 0) {                                                          \
-        number[n++] = (v % 8) + '0';                                           \
+        number[4 - n++] = (v % 8) + '0';                                       \
         v /= 8;                                                                \
       }                                                                        \
-      for (int c = 0; c < n / 2; c++) {                                        \
-        char v = number[n - c - 1];                                            \
-        number[n - c - 1] = number[c];                                         \
-        number[c] = v;                                                         \
-      }                                                                        \
-      for (int c = 0; c < n; c++) {                                            \
+      int start = 5 - n;                                                       \
+      for (int c = start; c < n; c++) {                                        \
         if (number[c] == button.target) {                                      \
           number[c] = button.replacement;                                      \
         }                                                                      \
       }                                                                        \
-      value = atoi(number);                                                    \
+      value = atoi(number + start);                                            \
     } break;                                                                   \
     case REPLACE: {                                                            \
       int n = 0;                                                               \
@@ -121,20 +117,16 @@ Input parseInput(String_View fileContent) {
       number[4] = 0;                                                           \
       int v = value;                                                           \
       while (v > 0) {                                                          \
-        number[n++] = (v % 10) + '0';                                          \
+        number[4 - n++] = (v % 10) + '0';                                      \
         v /= 10;                                                               \
       }                                                                        \
-      for (int c = 0; c < n / 2; c++) {                                        \
-        char v = number[n - c - 1];                                            \
-        number[n - c - 1] = number[c];                                         \
-        number[c] = v;                                                         \
-      }                                                                        \
-      for (int c = 0; c < n; c++) {                                            \
+      int start = 5 - n;                                                       \
+      for (int c = start; c < n; c++) {                                        \
         if (number[c] == button.target) {                                      \
           number[c] = button.replacement;                                      \
         }                                                                      \
       }                                                                        \
-      value = atoi(number);                                                    \
+      value = atoi(number + start);                                            \
     } break;                                                                   \
     case DIVIDE:                                                               \
       value /= button.digit1;                                                  \
