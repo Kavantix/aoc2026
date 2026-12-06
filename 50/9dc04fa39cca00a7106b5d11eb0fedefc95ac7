@@ -1,0 +1,14 @@
+day6/day.c
+  h_bc51f3c98f04a6 214-218,225,227,232-240,243-244,259-276,294-315,333-335
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.10",
+  "base_commit_sha": "509dc04fa39cca00a7106b5d11eb0fedefc95ac7",
+  "prompts": {},
+  "humans": {
+    "h_bc51f3c98f04a6": {
+      "author": "Pieter van Loon <git@pietervanloon.com>"
+    }
+  }
+}
