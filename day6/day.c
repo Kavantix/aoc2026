@@ -78,7 +78,18 @@ void print_connection(Connection connection) {
   printf("\n");
 }
 
-void print_grid(Connection connections[2048]) {}
+void print_grid(int grid[41][41]) {
+  for (int y = 0; y < 41; y++) {
+    for (int x = 0; x < 41; x++) {
+      if (grid[y][x]) {
+        printf(" %04d", grid[y][x]);
+      } else {
+        printf("     ");
+      }
+    }
+    printf("\n");
+  }
+}
 
 int32_t part1(Input input) {
   Connection connections[2048] = {0};
@@ -105,7 +116,9 @@ int32_t part1(Input input) {
       // print_connection(connection);
     }
   }
+  int steps = 0;
   while (corners.count > 1) {
+    // printf("Step: %d\n", ++steps);
     assert(corners.count == 4);
     for (int c = 0; c < corners.count; c++) {
       Connection corner = connections[corners.items[c]];
@@ -155,8 +168,153 @@ int32_t part1(Input input) {
     Stopwatch_start(&stopwatch);                                               \
   } while (0);
 
-int32_t part2(Input input) {
-  return -1; //
+typedef struct {
+  int16_t id;
+  int16_t from;
+  int16_t steps;
+} Instruction;
+
+typedef struct {
+  Instruction *items;
+  int count;
+  int capacity;
+} Instructions;
+
+Vector part2(Input input) {
+  Connection connections[2048] = {0};
+  for (int i = 0; i < 2048; i++) {
+    connections[i].id = i;
+  }
+  for (int i = 0; i < input.count; i++) {
+    Connection connection = input.items[i];
+
+    for (int c = 0; c < connection.count; c++) {
+      int to_id = connection.to_ids[c];
+      add_id_if_needed(&connections[connection.id], to_id);
+      add_id_if_needed(&connections[to_id], connection.id);
+    }
+  }
+  Connection *corner;
+
+  for (int i = 0; i < 2048; i++) {
+    Connection connection = connections[i];
+    if (connection.count == 2) {
+      corner = &connections[i];
+      // print_connection(connection);
+    }
+  }
+
+  int grid[41][41] = {0};
+  // grid[47][30] = 1;
+  // grid[29][59] = 2;
+  // grid[56][35] = 3;
+
+  grid[0][0] = corner->id;
+
+  Vector position = {0};
+  Vector direction = {.x = 1, .y = 0};
+  int next = corner->id;
+  bool checked_ids[2048] = {0};
+  checked_ids[next] = 1;
+  int num_checks = 0;
+  do {
+    position = vector_add(position, direction);
+    if (grid[position.y][position.x]) {
+      // printf("Next: %d\n", next);
+      position = vector_sub(position, direction);
+      direction = vector_rotate_90(direction);
+      position = vector_add(position, direction);
+      for (int y = 0; y < 41; y++) {
+        for (int x = 0; x < 41; x++) {
+          if (grid[y][x] == 0 || grid[y][x] == next) {
+            continue;
+          }
+          Connection connection = connections[grid[y][x]];
+          for (int c = 0; c < connection.count; c++) {
+            remove_id(&connections[connection.to_ids[c]], connection.id);
+          }
+        }
+      }
+    }
+    Connection *lamp = &connections[next];
+    bool found = false;
+    for (int i = 0; i < lamp->count; i++) {
+      // is edge
+      int other_id = lamp->to_ids[i];
+      if (checked_ids[other_id]) {
+        continue;
+      }
+      Connection *other = &connections[other_id];
+      if (other->count < 4) {
+        // printf("%d checked: %d\n", ++num_checks, other_id);
+        next = other->id;
+        grid[position.y][position.x] = other->id;
+        checked_ids[other_id] = true;
+        found = true;
+        if (other->count == 2) {
+          direction = vector_rotate_90(direction);
+          // printf("Corner: %d\n", other_id);
+        }
+        break;
+      }
+    }
+    // for (int c = 0; c < lamp->count; c++) {
+    //   remove_id(&connections[lamp->to_ids[c]], lamp->id);
+    // }
+    if (!found) {
+      break;
+    }
+  } while (1);
+
+  Vector p1;
+  Vector p2;
+  Vector p3;
+  Vector p2026;
+
+  for (int y = 0; y < 41; y++) {
+    for (int x = 0; x < 41; x++) {
+      switch (grid[y][x]) {
+      case 1:
+        p1 = (Vector){x, y};
+        break;
+      case 2:
+        p2 = (Vector){x, y};
+        break;
+      case 3:
+        p3 = (Vector){x, y};
+        break;
+      case 2026:
+        p2026 = (Vector){x, y};
+        break;
+      }
+      // if (grid[y][x] >= 1 && grid[y][x] <= 3) {
+      //   printf("%d: %d,%d\n", grid[y][x], x, y);
+      // }
+    }
+  }
+  Vector realp1 = {47, 30};
+  Vector realp2 = {29, 59};
+  Vector realp3 = {56, 35};
+  // Vector p1_2 = vector_sub(p2, p1);
+  // Vector realp1_2 = vector_sub(realp2, realp1);
+  // printf("1 -> 2: %d,%d\n", p1_2.x, p1_2.y);
+  // printf("should: %d,%d\n", realp1_2.x, realp1_2.y);
+  // Vector p2_3 = vector_sub(p3, p2);
+  // Vector realp2_3 = vector_sub(realp3, realp2);
+  // printf("2 -> 3: %d,%d\n", p2_3.x, p2_3.y);
+  // printf("should: %d,%d\n", realp2_3.x, realp2_3.y);
+  // Vector p1_3 = vector_sub(p3, p1);
+  // Vector realp1_3 = vector_sub(realp3, realp1);
+  // printf("1 -> 3: %d,%d\n", p1_3.x, p1_3.y);
+  // printf("should: %d,%d\n", realp1_3.x, realp1_3.y);
+
+  Vector diff = vector_sub(realp1, p1);
+  Vector checkp2 = vector_add(p2, diff);
+  // printf("checkp2: %d,%d\n", checkp2.x, checkp2.y);
+  assert(checkp2.x == realp2.x && checkp2.y == realp2.y);
+  Vector real2026 = vector_add(p2026, diff);
+  // printf("Answer: 2026 is at %d,%d\n", real2026.x, real2026.y);
+  return real2026;
 }
 
 Input map_and_parse_input(int argc, char **argv) {
@@ -193,21 +351,21 @@ int main(int argc, char **argv) {
   Stopwatch stopwatch = {0};
 
   Stopwatch_start(&stopwatch);
-  uint32_t part1Distance = part1(input);
+  uint32_t part1Result = part1(input);
   Stopwatch_stop(&stopwatch);
   printf("Part 1 computed in %.3f µs:\n",
          Stopwatch_floatMicrosElapsed(&stopwatch));
   printf("---------------------------------\n");
-  printf("Part 1 answer: %d\n", part1Distance);
+  printf("Part 1 answer: %d\n", part1Result);
   printf("---------------------------------\n");
 
   Stopwatch_start(&stopwatch);
-  uint32_t part2Distance = part2(input);
+  Vector part2Result = part2(input);
   Stopwatch_stop(&stopwatch);
   printf("Part 2 computed in %.3f µs:\n",
          Stopwatch_floatMicrosElapsed(&stopwatch));
   printf("---------------------------------\n");
-  printf("Part 2 answer: %d\n", part2Distance);
+  printf("Part 2 answer: 2026 is at %d,%d\n", part2Result.x, part2Result.y);
   printf("---------------------------------\n");
 
   // Let it leak os cleans up anyway ;)
