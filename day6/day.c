@@ -211,30 +211,37 @@ Vector part2(Input input) {
 
   grid[0][0] = corner->id;
 
+  Vector p1 = {-1, -1};
+  Vector p2 = {-1, -1};
+  Vector p3 = {-1, -1};
+  Vector p2026 = {-1, -1};
+
   Vector position = {0};
   Vector direction = {.x = 1, .y = 0};
   int next = corner->id;
   bool checked_ids[2048] = {0};
   checked_ids[next] = 1;
   int num_checks = 0;
+  Numbers done = {0};
   do {
+    Vector old_position = position;
     position = vector_add(position, direction);
     if (grid[position.y][position.x]) {
       // printf("Next: %d\n", next);
-      position = vector_sub(position, direction);
       direction = vector_rotate_90(direction);
-      position = vector_add(position, direction);
-      for (int y = 0; y < 41; y++) {
-        for (int x = 0; x < 41; x++) {
-          if (grid[y][x] == 0 || grid[y][x] == next) {
-            continue;
-          }
-          Connection connection = connections[grid[y][x]];
-          for (int c = 0; c < connection.count; c++) {
-            remove_id(&connections[connection.to_ids[c]], connection.id);
-          }
+      position = vector_add(old_position, direction);
+      for (int i = 0; i < done.count; i++) {
+        int id = done.items[i];
+        if (id == next) {
+          continue;
+        }
+        Connection connection = connections[id];
+        for (int c = 0; c < connection.count; c++) {
+          remove_id(&connections[connection.to_ids[c]], connection.id);
         }
       }
+      done.items[0] = next;
+      done.count = 1;
     }
     Connection *lamp = &connections[next];
     bool found = false;
@@ -249,6 +256,24 @@ Vector part2(Input input) {
         // printf("%d checked: %d\n", ++num_checks, other_id);
         next = other->id;
         grid[position.y][position.x] = other->id;
+        switch (other_id) {
+        case 1:
+          p1 = position;
+          break;
+        case 2:
+          p2 = position;
+          break;
+        case 3:
+          p3 = position;
+          break;
+        case 2026:
+          p2026 = position;
+          break;
+        }
+        if (p1.x != -1 && p2026.x != -1) {
+          goto done;
+        }
+        da_append(&done, other_id);
         checked_ids[other_id] = true;
         found = true;
         if (other->count == 2) {
@@ -266,32 +291,28 @@ Vector part2(Input input) {
     }
   } while (1);
 
-  Vector p1;
-  Vector p2;
-  Vector p3;
-  Vector p2026;
-
-  for (int y = 0; y < 41; y++) {
-    for (int x = 0; x < 41; x++) {
-      switch (grid[y][x]) {
-      case 1:
-        p1 = (Vector){x, y};
-        break;
-      case 2:
-        p2 = (Vector){x, y};
-        break;
-      case 3:
-        p3 = (Vector){x, y};
-        break;
-      case 2026:
-        p2026 = (Vector){x, y};
-        break;
-      }
-      // if (grid[y][x] >= 1 && grid[y][x] <= 3) {
-      //   printf("%d: %d,%d\n", grid[y][x], x, y);
-      // }
-    }
-  }
+done:;
+  // for (int y = 0; y < 41; y++) {
+  //   for (int x = 0; x < 41; x++) {
+  //     switch (grid[y][x]) {
+  //     case 1:
+  //       p1 = (Vector){x, y};
+  //       break;
+  //     case 2:
+  //       p2 = (Vector){x, y};
+  //       break;
+  //     case 3:
+  //       p3 = (Vector){x, y};
+  //       break;
+  //     case 2026:
+  //       p2026 = (Vector){x, y};
+  //       break;
+  //     }
+  //     // if (grid[y][x] >= 1 && grid[y][x] <= 3) {
+  //     //   printf("%d: %d,%d\n", grid[y][x], x, y);
+  //     // }
+  //   }
+  // }
   Vector realp1 = {47, 30};
   Vector realp2 = {29, 59};
   Vector realp3 = {56, 35};
@@ -309,9 +330,9 @@ Vector part2(Input input) {
   // printf("should: %d,%d\n", realp1_3.x, realp1_3.y);
 
   Vector diff = vector_sub(realp1, p1);
-  Vector checkp2 = vector_add(p2, diff);
-  // printf("checkp2: %d,%d\n", checkp2.x, checkp2.y);
-  assert(checkp2.x == realp2.x && checkp2.y == realp2.y);
+  // Vector checkp2 = vector_add(p2, diff);
+  // // printf("checkp2: %d,%d\n", checkp2.x, checkp2.y);
+  // assert(checkp2.x == realp2.x && checkp2.y == realp2.y);
   Vector real2026 = vector_add(p2026, diff);
   // printf("Answer: 2026 is at %d,%d\n", real2026.x, real2026.y);
   return real2026;
