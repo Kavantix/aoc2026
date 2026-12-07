@@ -1,0 +1,24 @@
+common/common.h
+  h_bc51f3c98f04a6 54-58
+day7/Makefile
+  h_bc51f3c98f04a6 1-2
+day7/day.c
+  h_bc51f3c98f04a6 1-230
+day7/example.txt
+  h_bc51f3c98f04a6 1-8
+day7/input.txt
+  h_bc51f3c98f04a6 1-803
+day7/models.h
+  h_bc51f3c98f04a6 1-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.10",
+  "base_commit_sha": "b6259175ff75b5e006aa3df3beb6f3743235d7ab",
+  "prompts": {},
+  "humans": {
+    "h_bc51f3c98f04a6": {
+      "author": "Pieter van Loon <git@pietervanloon.com>"
+    }
+  }
+}
