@@ -51,6 +51,11 @@ inline Vector vector_sub(Vector v1, Vector v2) {
   return (Vector){.x = (int16_t)(v1.x - v2.x), .y = (int16_t)(v1.y - v2.y)};
 }
 
+inline Vector vector_div(Vector v1, int divider) {
+  return (Vector){.x = (int16_t)(v1.x / divider),
+                  .y = (int16_t)(v1.y / divider)};
+}
+
 inline Vector vector_rotate_90(Vector vector) {
   return (Vector){.x = (int16_t)-vector.y, .y = vector.x};
 }
