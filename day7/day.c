@@ -17,10 +17,10 @@
 
 // #define DEBUG
 
-typedef NameToInstructionMap *Input;
+typedef Instructions Input;
 
 Input parseInput(String_View fileContent) {
-  Input result = NULL;
+  Input result = {0};
 
   fileContent = sv_trim(fileContent);
 
@@ -32,7 +32,7 @@ Input parseInput(String_View fileContent) {
     if (line.count == 0) {
       continue;
     }
-    Instruction instruction;
+    Instruction instruction = {0};
     String_View namepart = sv_chop_by_delim(&line, ' ');
     instruction.name = (String_View){.count = namepart.count,
                                      .data = temp_sv_to_cstr(namepart)};
@@ -73,13 +73,25 @@ Input parseInput(String_View fileContent) {
                                         .data = temp_sv_to_cstr(namepart)};
     }
 
-    shput(result, instruction.name.data, instruction);
+    // if (shgeti(result, instruction.name.data) != -1) {
+    //   printf("duplicate: %s (%d)\n", instruction.name.data,
+    //   instruction.type); Instruction other = shget(result,
+    //   instruction.name.data); printf("other: %s (%d)\n", other.name.data,
+    //   other.type);
+    // }
+    // // assert(shgeti(result, instruction.name.data) == -1);
+    // shput(result, instruction.name.data, instruction);
+    da_append(&result, instruction);
   }
 
   return result;
 }
 
-Vector part1(Input input) {
+Vector part1(Input _input) {
+  NameToInstructionMap *input = NULL;
+  for (int i = 0; i < _input.count; i++) {
+    shput(input, _input.items[i].name.data, _input.items[i]);
+  }
   Instruction shovel_instruction = shget(input, "SHOVEL");
   PositionMap *positions = NULL;
   Instructions unresolved_instructions = {0};
@@ -103,11 +115,16 @@ Vector part1(Input input) {
       da_append(&unresolved_instructions, instruction);
     }
   }
+  int previous_count = -1;
   while (unresolved_instructions.count > 0) {
     // printf("Left: %d\n", unresolved_instructions.count);
-    if (shgeti(positions, "SHOVEL") != -1) {
+    // if (shgeti(positions, "SHOVEL") != -1) {
+    //   break;
+    // }
+    if (previous_count == unresolved_instructions.count) {
       break;
     }
+    previous_count = unresolved_instructions.count;
     for (int i = unresolved_instructions.count - 1;
          i < unresolved_instructions.count && i >= 0; i--) {
       Instruction instruction = unresolved_instructions.items[i];
@@ -160,6 +177,11 @@ Vector part1(Input input) {
   //   }
   // }
 
+  // printf("Unresolved: \n");
+  // for (int i = 0; i < unresolved_instructions.count; i++) {
+  //   printf("%s\n", unresolved_instructions.items[i].name.data);
+  // }
+
   return shget(positions, "SHOVEL");
 }
 
@@ -171,8 +193,304 @@ Vector part1(Input input) {
     Stopwatch_start(&stopwatch);                                               \
   } while (0);
 
-int32_t part2(Input input) {
-  return -1; //
+void print_instruction(Instruction instruction) {
+  printf("%s is ", instruction.name.data);
+  switch (instruction.type) {
+  case POSITION:
+    printf("at %d,%d", instruction.vector.x, instruction.vector.y);
+    break;
+  case OFFSET:
+    printf("%d,%d from %s", instruction.vector.x, instruction.vector.y,
+           instruction.name1.data);
+    break;
+  case BETWEEN:
+    printf("between %s and %s", instruction.name1.data, instruction.name2.data);
+    break;
+  }
+  printf("\n");
+}
+
+void print_expression(Expression *expr) {
+  switch (expr->type) {
+  case PLUS:
+    printf("(");
+    print_expression(expr->value.as_binary.lhs);
+    printf(" + ");
+    print_expression(expr->value.as_binary.rhs);
+    printf(")");
+    break;
+  case MINUS:
+    printf("(");
+    print_expression(expr->value.as_binary.lhs);
+    printf(" - ");
+    print_expression(expr->value.as_binary.rhs);
+    printf(")");
+    break;
+  case DIV2:
+    printf("(");
+    print_expression(expr->value.as_binary.lhs);
+    printf(" / 2");
+    printf(")");
+    break;
+  case VECTOR:
+    printf("%d, %d", expr->value.as_vector.x, expr->value.as_vector.y);
+    break;
+  case VARIABLE:
+    printf(SV_Fmt, SV_Arg(expr->value.as_var));
+    break;
+  }
+}
+
+void print_equation(Equation equation) {
+  print_expression(equation.lhs);
+  printf(" = ");
+  print_expression(equation.rhs);
+  printf("\n");
+}
+
+Expression *alloc_vector_expr(Vector vector) {
+  Expression *result = temp_alloc(sizeof(Expression));
+  result->type = VECTOR;
+  result->value.as_vector = vector;
+  return result;
+}
+
+Expression *alloc_var_expr(String_View name) {
+  Expression *result = temp_alloc(sizeof(Expression));
+  result->type = VARIABLE;
+  result->value.as_var = name;
+  return result;
+}
+
+Expression *alloc_binary_expr(ExpressionType type, Expression *lhs,
+                              Expression *rhs) {
+  Expression *result = temp_alloc(sizeof(Expression));
+  result->type = type;
+  result->value.as_binary.lhs = lhs;
+  result->value.as_binary.rhs = rhs;
+  return result;
+}
+
+Equation instruction_as_equation(Instruction instruction) {
+  Equation result = {0};
+  switch (instruction.type) {
+  case POSITION:
+    result.lhs = alloc_var_expr(instruction.name);
+    result.rhs = alloc_vector_expr(instruction.vector);
+    break;
+  case OFFSET:
+    result.lhs = alloc_var_expr(instruction.name);
+    result.rhs = alloc_binary_expr(PLUS, alloc_var_expr(instruction.name1),
+                                   alloc_vector_expr(instruction.vector));
+    break;
+  case BETWEEN:
+    result.lhs = alloc_var_expr(instruction.name);
+    Expression *name1 = alloc_var_expr(instruction.name1);
+    Expression *name2 = alloc_var_expr(instruction.name2);
+    result.rhs = alloc_binary_expr(
+        PLUS, name1,
+        alloc_binary_expr(DIV2, alloc_binary_expr(MINUS, name2, name1), NULL));
+    if (instruction.name2.data[0] == 'X') {
+      printf("Equation with X:\n");
+      print_instruction(instruction);
+      print_equation(result);
+    }
+    break;
+  }
+  return result;
+}
+
+void expression_substitute(Expression **expr, String_View var,
+                           Expression *sub) {
+  switch ((*expr)->type) {
+  case VARIABLE:
+    if (sv_eq((*expr)->value.as_var, var)) {
+      // printf("Substitute:\n");
+      // print_expression(*expr);
+      // printf(" for ");
+      // print_expression(sub);
+      // printf("\n");
+      *expr = sub;
+    }
+    break;
+  case VECTOR:
+    break;
+  case PLUS:
+  case MINUS:
+    expression_substitute(&(*expr)->value.as_binary.lhs, var, sub);
+    expression_substitute(&(*expr)->value.as_binary.rhs, var, sub);
+  case DIV2:
+    expression_substitute(&(*expr)->value.as_binary.lhs, var, sub);
+  }
+}
+
+void equation_substitute(Equation *equation, String_View var, Expression *sub) {
+  expression_substitute(&equation->lhs, var, sub);
+  expression_substitute(&equation->rhs, var, sub);
+}
+
+void expression_simplify(Expression *expression) {
+  switch (expression->type) {
+  case VECTOR:
+  case VARIABLE:
+    break;
+  case DIV2: {
+    Expression *lhs = expression->value.as_binary.lhs;
+    if (lhs->type == VECTOR) {
+      // Let it leak :P
+      *expression = *lhs;
+      expression->value.as_vector = vector_div(lhs->value.as_vector, 2);
+    } else {
+      expression_simplify(expression->value.as_binary.lhs);
+    }
+  } break;
+  case PLUS:
+  case MINUS: {
+    Expression *lhs = expression->value.as_binary.lhs;
+    Expression *rhs = expression->value.as_binary.rhs;
+    if (lhs->type == VECTOR && rhs->type == VECTOR) {
+      if (expression->type == PLUS) {
+        // Let it leak :P
+        expression->type = VECTOR;
+        expression->value.as_vector =
+            vector_add(lhs->value.as_vector, rhs->value.as_vector);
+      } else {
+        // Let it leak :P
+        expression->type = VECTOR;
+        expression->value.as_vector =
+            vector_sub(lhs->value.as_vector, rhs->value.as_vector);
+      }
+    } else {
+      expression_simplify(expression->value.as_binary.lhs);
+      expression_simplify(expression->value.as_binary.rhs);
+    }
+  } break;
+  }
+}
+
+bool equation_solve(Equation *equation) {
+  if (equation->solved) {
+    return false;
+  }
+  switch (equation->lhs->type) {
+  case PLUS:
+  case MINUS:
+  case DIV2:
+    expression_simplify(equation->lhs);
+  case VECTOR:
+  case VARIABLE:
+    break;
+  }
+  switch (equation->rhs->type) {
+  case PLUS:
+  case MINUS:
+  case DIV2:
+    expression_simplify(equation->lhs);
+  case VECTOR:
+  case VARIABLE:
+    break;
+  }
+  expression_simplify(equation->rhs);
+  if (equation->lhs->type == VECTOR && equation->rhs->type != VECTOR) {
+    Expression *lhs = equation->lhs;
+    equation->lhs = equation->rhs;
+    equation->rhs = lhs;
+  }
+  if (equation->rhs->type == VECTOR && equation->lhs->type == PLUS) {
+    Expression *lhs = equation->lhs->value.as_binary.lhs;
+    Expression *rhs = equation->lhs->value.as_binary.rhs;
+    if (lhs->type == VARIABLE && rhs->type == VARIABLE &&
+        sv_eq(lhs->value.as_var, rhs->value.as_var)) {
+      Expression *vector = equation->rhs;
+      equation->rhs = equation->lhs;
+      equation->lhs = lhs;
+      equation->rhs->type = DIV2;
+      equation->rhs->value.as_binary.lhs = vector;
+      expression_simplify(equation->rhs);
+    } else if (lhs->type == VECTOR) {
+      Expression *vector1 = equation->rhs;
+      Expression *vector2 = lhs;
+      // vector2 + rhs = vector1
+      // rhs = vector1 - vector2
+      equation->rhs = equation->lhs;
+      equation->lhs = rhs;
+      equation->rhs->type = MINUS;
+      equation->rhs->value.as_binary.lhs = vector1;
+      equation->rhs->value.as_binary.lhs = vector2;
+    } else if (rhs->type == VECTOR) {
+      Expression *vector1 = equation->rhs;
+      Expression *vector2 = rhs;
+      // vector2 + lhs = vector1
+      // lhs = vector1 - vector2
+      equation->rhs = equation->lhs;
+      equation->lhs = lhs;
+      equation->rhs->type = MINUS;
+      equation->rhs->value.as_binary.lhs = vector1;
+      equation->rhs->value.as_binary.lhs = vector2;
+    }
+  }
+  if (equation->lhs->type == VARIABLE && equation->rhs->type == VECTOR) {
+    equation->solved = true;
+    return true;
+  }
+  if (equation->rhs->type == VARIABLE && equation->lhs->type == VECTOR) {
+    Expression *lhs = equation->lhs;
+    equation->lhs = equation->rhs;
+    equation->rhs = lhs;
+    equation->solved = true;
+    return true;
+  }
+  return false;
+}
+
+Vector part2(Input input) {
+  Vector result = {0};
+  String_View x = {.count = 1, .data = "X"};
+
+  Equations solved_equations = {0};
+  Equations equations = {0};
+  for (int i = 0; i < input.count; i++) {
+    Equation equation = instruction_as_equation(input.items[i]);
+    if (equation_solve(&equation)) {
+      da_append(&solved_equations, equation);
+    }
+    da_append(&equations, equation);
+  }
+  String_View to_print = sv_from_cstr("");
+  for (int i = 0; i < solved_equations.count; i++) {
+    Equation solved = solved_equations.items[i];
+    assert(solved.lhs->type == VARIABLE && solved.rhs->type == VECTOR);
+    for (int j = 0; j < equations.count; j++) {
+      equation_substitute(&equations.items[j], solved.lhs->value.as_var,
+                          solved.rhs);
+      if (equations.items[j].lhs->type == VARIABLE &&
+          sv_eq(equations.items[j].lhs->value.as_var, to_print)) {
+        print_equation(equations.items[j]);
+      }
+      if (equation_solve(&equations.items[j])) {
+        Equation equation = equations.items[j];
+        assert(equation.lhs->type == VARIABLE && equation.rhs->type == VECTOR);
+        if (sv_eq(equation.lhs->value.as_var, x)) {
+          printf("Found: %d, %d", equation.rhs->value.as_vector.x,
+                 equation.rhs->value.as_vector.y);
+        }
+        da_append(&solved_equations, equation);
+      }
+    }
+  }
+
+  printf("------------------------------\n");
+  printf("------------------------------\n");
+  printf("------------------------------\n");
+  printf("Unsolved equations: \n");
+  for (int i = 0; i < equations.count; i++) {
+    Equation equation = equations.items[i];
+    if (!equation.solved) {
+      print_equation(equation);
+    }
+  }
+
+  return result;
 }
 
 Input map_and_parse_input(int argc, char **argv) {
@@ -217,12 +535,12 @@ int main(int argc, char **argv) {
   printf("---------------------------------\n");
 
   Stopwatch_start(&stopwatch);
-  uint32_t part2Distance = part2(input);
+  Vector part2Result = part2(input);
   Stopwatch_stop(&stopwatch);
   printf("Part 2 computed in %.3f µs:\n",
          Stopwatch_floatMicrosElapsed(&stopwatch));
   printf("---------------------------------\n");
-  printf("Part 2 answer: %d\n", part2Distance);
+  printf("Part 2 answer: %d,%d\n", part2Result.x, part2Result.y);
   printf("---------------------------------\n");
 
   // Let it leak os cleans up anyway ;)
