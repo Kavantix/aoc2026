@@ -7,7 +7,7 @@
 
 typedef struct {
   String_View seed;
-  int start;
+  int64_t start;
   int length;
 } Input;
 

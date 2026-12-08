@@ -39,13 +39,13 @@ Input parseInput(String_View fileContent) {
 }
 
 String_View part1(Input input) {
-  int steps = 0;
-  int size = input.seed.count;
+  int64_t steps = 0;
+  int64_t size = input.seed.count;
   while (size < input.start + input.length) {
     size += ++steps;
   }
   StringBuffer buffer = {0};
-  int to_generate = steps * 2 - 1;
+  int64_t to_generate = steps * 2 - 1;
   da_resize(&buffer, to_generate);
   String_View sv = {.count = to_generate, .data = buffer.items};
   for (int i = 0; i < input.seed.count; i++) {
@@ -66,24 +66,27 @@ String_View part1(Input input) {
   StringBuffer output = {0};
   assert(input.length < steps);
   {
-    int start_step = 0;
-    int start_offset = 0;
-    int steps = 0;
-    int size = input.seed.count;
+    int64_t start_step = 0;
+    int64_t start_offset = 0;
+    int64_t start_size = 0;
+    int64_t steps = 0;
+    int64_t size = input.seed.count;
     while (size < input.start + input.length) {
       // printf("Size: %d\n", size);
       size += ++steps;
       if (size > input.start && start_step == 0) {
-        int old_size = size - steps;
-        int needed_values_from_start = old_size - input.start + 1;
+        int64_t old_size = size - steps;
+        start_size = old_size;
+        int64_t needed_values_from_start = old_size - input.start + 1;
         start_step = steps - 1;
         start_offset = start_step - needed_values_from_start;
-        printf("%d (%d) %d\n", start_step, old_size, start_offset);
+        // printf("%lld (%lld) %lld\n", start_step, old_size, start_offset);
       }
     }
     int skipped = 0;
     for (int step = start_step; step <= steps; step++) {
       for (int i = 0; i < step; i++) {
+        // printf("S: %d\n", start_size++);
         if (skipped < start_offset) {
           skipped += 1;
           continue;
@@ -114,8 +117,9 @@ String_View part1(Input input) {
     Stopwatch_start(&stopwatch);                                               \
   } while (0);
 
-int32_t part2(Input input) {
-  return -1; //
+String_View part2(Input input) {
+  input.start += 100000000000000;
+  return part1(input); //
 }
 
 Input map_and_parse_input(int argc, char **argv) {
@@ -156,16 +160,16 @@ int main(int argc, char **argv) {
   printf("Part 1 computed in %.3f µs:\n",
          Stopwatch_floatMicrosElapsed(&stopwatch));
   printf("---------------------------------\n");
-  printf("Part 1 answer: %s\n", part1Result.data);
+  printf("Part 1 answer: " SV_Fmt "\n", SV_Arg(part1Result));
   printf("---------------------------------\n");
 
   Stopwatch_start(&stopwatch);
-  uint32_t part2Distance = part2(input);
+  String_View part2Result = part2(input);
   Stopwatch_stop(&stopwatch);
   printf("Part 2 computed in %.3f µs:\n",
          Stopwatch_floatMicrosElapsed(&stopwatch));
   printf("---------------------------------\n");
-  printf("Part 2 answer: %d\n", part2Distance);
+  printf("Part 2 answer: " SV_Fmt "\n", SV_Arg(part2Result));
   printf("---------------------------------\n");
 
   // Let it leak os cleans up anyway ;)
